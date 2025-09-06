@@ -1,5 +1,6 @@
 package com.github.davenathanael.meterlog
 
+import com.github.davenathanael.meterlog.meter.fromNEM12Records
 import com.github.davenathanael.meterlog.meter.parseCSV
 
 fun main() {
@@ -8,6 +9,7 @@ fun main() {
 
         input?.use {
             parseCSV(it.reader())
+                .map(::fromNEM12Records)
                 .onFailure { throwable -> println("exception occurred: $throwable") }
                 .onSuccess { records ->
                     println(records.toPrettyDebugString())
