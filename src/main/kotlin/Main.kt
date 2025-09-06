@@ -10,9 +10,11 @@ fun main() {
         input?.use {
             parseCSV(it.reader())
                 .map(::fromNEM12Records)
+                .map { readings -> generateInsertStatements(DbSettings.db, readings) }
                 .onFailure { throwable -> println("exception occurred: $throwable") }
-                .onSuccess { records ->
-                    println(records.toPrettyDebugString())
+                .onSuccess { result ->
+                    println(result.joinToString(";\n"))
+                    // you can also use println(result.toPrettyDebugString()) after commenting some steps to inspect the value up to that particular step
                 }
         }
     }
