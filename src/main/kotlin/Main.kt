@@ -1,16 +1,34 @@
 package com.github.davenathanael.meterlog
 
-//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
-// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
-fun main() {
-    val name = "Kotlin"
-    //TIP Press <shortcut actionId="ShowIntentionActions"/> with your caret at the highlighted text
-    // to see how IntelliJ IDEA suggests fixing it.
-    println("Hello, " + name + "!")
+import com.github.davenathanael.meterlog.meter.parseCSV
 
-    for (i in 1..5) {
-        //TIP Press <shortcut actionId="Debug"/> to start debugging your code. We have set one <icon src="AllIcons.Debugger.Db_set_breakpoint"/> breakpoint
-        // for you, but you can always add more by pressing <shortcut actionId="ToggleLineBreakpoint"/>.
-        println("i = $i")
+fun main() {
+    listOf("/csv/valid.csv").forEach { fileName ->
+        val input = object {}.javaClass.getResourceAsStream(fileName)
+
+        input?.use {
+            parseCSV(it.reader())
+                .onFailure { throwable -> println("exception occurred: $throwable") }
+                .onSuccess { records ->
+                    println(records.toPrettyDebugString())
+                }
+        }
+    }
+}
+
+// credit to github/teenriot, taken from https://gist.github.com/mayankmkh/92084bdf2b59288d3e74c3735cccbf9f?permalink_comment_id=5355537#gistcomment-5355537
+fun Any.toPrettyDebugString(indentWidth: Int = 4) = buildString {
+    fun StringBuilder.indent(level: Int) = append("".padStart(level * indentWidth))
+    var ignoreSpace = false
+    var indentLevel = 0
+    this@toPrettyDebugString.toString().onEach {
+        when (it) {
+            '(', '[', '{' -> appendLine(it).indent(++indentLevel)
+            ')', ']', '}' -> appendLine().indent(--indentLevel).append(it)
+            ',' -> appendLine(it).indent(indentLevel).also { ignoreSpace = true }
+            ' ' -> if (ignoreSpace) ignoreSpace = false else append(it)
+            '=' -> append(" = ")
+            else -> append(it)
+        }
     }
 }
