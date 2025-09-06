@@ -1,7 +1,14 @@
 package com.github.davenathanael.meterlog.meter
 
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.plus
+import kotlinx.datetime.toInstant
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.ExperimentalTime
 
 val date8Format = LocalDate.Format {
     year()
@@ -61,4 +68,18 @@ fun parseDateTime14(input: String): LocalDateTime {
     require(input.length == 14) { "length should be 14" }
 
     return dateTime14Format.parse(input)
+}
+
+/**
+ * buildTimestampFromInterval returns a LocalDateTime instance from the given startDate + (intervalLength * intervalIndex) minutes.
+ * This marks the start of a particular interval:
+ * - start = startDate + (intervalLength * intervalIndex) minutes
+ * - end = startDate + (intervalLength * intervalIndex) minutes + intervalLength minutes
+ */
+@OptIn(ExperimentalTime::class)
+fun buildTimestampFromInterval(startDate: LocalDate, intervalLength: Int, intervalIndex: Int): LocalDateTime {
+    return LocalDateTime(date = startDate, time = LocalTime(0, 0, 0))
+        .toInstant(TimeZone.UTC)
+        .plus(intervalIndex * intervalLength, DateTimeUnit.MINUTE)
+        .toLocalDateTime(TimeZone.UTC)
 }

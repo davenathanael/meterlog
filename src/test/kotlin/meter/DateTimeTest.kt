@@ -1,5 +1,6 @@
 package meter
 
+import com.github.davenathanael.meterlog.meter.buildTimestampFromInterval
 import com.github.davenathanael.meterlog.meter.parseDate8
 import com.github.davenathanael.meterlog.meter.parseDateTime12
 import com.github.davenathanael.meterlog.meter.parseDateTime14
@@ -33,5 +34,20 @@ class DateTimeTest {
 
         assertThrows<IllegalArgumentException> { parseDateTime14("20250505020304999") }
         assertThrows<IllegalArgumentException> { parseDateTime14("aaaabbbbccccdd") }
+    }
+
+    @Test
+    fun `builds reading timestamp from interval correctly`() {
+        // 2025-05-06 00:00 + (5*2) min = 2025-05-06 00:10
+        assertEquals(LocalDateTime(2025, 5, 6, 0, 10, 0),
+            buildTimestampFromInterval(LocalDate(2025, 5, 6), 5, 2))
+
+        // 2025-05-06 00:00 + (5*13) min = 2025-05-06 01:05
+        assertEquals(LocalDateTime(2025, 5, 6, 1, 5, 0),
+            buildTimestampFromInterval(LocalDate(2025, 5, 6), 5, 13))
+
+        // 2025-05-06 00:00 + (5*289) min = 2025-05-07 00:05
+        assertEquals(LocalDateTime(2025, 5, 7, 0, 5, 0),
+            buildTimestampFromInterval(LocalDate(2025, 5, 6), 5, 289))
     }
 }
